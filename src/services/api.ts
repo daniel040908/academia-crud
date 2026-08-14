@@ -1,3 +1,9 @@
+declare global {
+  interface ImportMetaEnv {
+    readonly VITE_API_URL?: string;
+  }
+}
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 export function getToken() { return localStorage.getItem('academia-token'); }
