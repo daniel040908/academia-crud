@@ -1,0 +1,12 @@
+import bcrypt from 'bcryptjs';
+import { PrismaClient } from '@prisma/client';
+const prisma = new PrismaClient();
+const senha = await bcrypt.hash('admin123', 10);
+const usuario = await prisma.usuario.upsert({ where:{email:'admin@academia.com'}, update:{}, create:{nome:'Administrador',email:'admin@academia.com',senha,perfil:'admin'} });
+const plano = await prisma.plano.create({data:{nome:'Plano Mensal',duracao:30,preco:99.90}});
+const instrutor = await prisma.instrutor.create({data:{nome:'Carlos Souza',especialidade:'Musculação',telefone:'11999999999'}});
+const aluno = await prisma.aluno.create({data:{nome:'João Silva',email:'joao@academia.com',telefone:'11988888888',planoId:plano.id}});
+await prisma.treino.create({data:{nome:'Treino A',objetivo:'Hipertrofia',alunoId:aluno.id,instrutorId:instrutor.id}});
+await prisma.frequencia.create({data:{alunoId:aluno.id,horario:'08:00'}});
+console.log({usuario:usuario.email, senha:'admin123'});
+await prisma.$disconnect();

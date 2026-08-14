@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senha     String
+  perfil    String   @default("admin")
+  criadoEm  DateTime @default(now())
+}
+
+model Plano {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  duracao   Int
+  preco     Decimal  @db.Decimal(10, 2)
+  criadoEm  DateTime @default(now())
+  alunos    Aluno[]
+}
+
+model Instrutor {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  especialidade String
+  telefone    String?
+  criadoEm    DateTime @default(now())
+  treinos     Treino[]
+}
+
+model Aluno {
+  id          Int          @id @default(autoincrement())
+  nome        String
+  email       String       @unique
+  telefone    String?
+  status      String       @default("Ativo")
+  planoId     Int
+  plano       Plano        @relation(fields: [planoId], references: [id])
+  treinos     Treino[]
+  frequencias Frequencia[]
+  criadoEm    DateTime     @default(now())
+}
+
+model Treino {
+  id           Int        @id @default(autoincrement())
+  nome         String
+  objetivo     String?
+  alunoId      Int
+  instrutorId  Int
+  aluno        Aluno      @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  instrutor    Instrutor  @relation(fields: [instrutorId], references: [id])
+  criadoEm     DateTime   @default(now())
+}
+
+model Frequencia {
+  id        Int      @id @default(autoincrement())
+  alunoId   Int
+  data      DateTime @default(now())
+  horario   String
+  aluno     Aluno    @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+}
